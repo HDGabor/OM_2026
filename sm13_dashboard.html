@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eSM13-26 · Adventi kampány dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root{
+    --red:#8b1a28; --rose:#c95a7a; --gold:#d4a040; --mist:#f5edf0;
+    --bg:#f2eaec; --surface:#ffffff; --ink:#1f2a3d; --ink-2:#4d5a70; --muted:#7f8a9c;
+    --line:#dfe4ec; --grid:#edf0f5; --gray:#a3adbd; --good:#1d7a46;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Open Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 48px}
+  /* header */
+  .top{background:var(--red);color:#fff}
+  .top .wrap{padding-top:22px;padding-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .top h1{font-size:1.45rem;font-weight:800;letter-spacing:-.01em}
+  .top .sub{font-size:.85rem;opacity:.8;margin-top:2px}
+  .top .pill{display:inline-block;background:var(--gold);color:#fff;font-weight:700;font-size:.72rem;padding:3px 10px;border-radius:99px;margin-bottom:8px;letter-spacing:.04em}
+  .stripe{height:5px;background:linear-gradient(90deg,var(--red) 0 33.3%,var(--gold) 33.3% 66.6%,var(--rose) 66.6%)}
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .kpi{background:var(--surface);border-radius:12px;padding:18px 20px;border-top:4px solid var(--red)}
+  .kpi.rose{border-top-color:var(--rose)} .kpi.gold{border-top-color:var(--gold)} .kpi.good{border-top-color:var(--good)}
+  .kpi .lbl{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .kpi .val{font-size:1.9rem;font-weight:800;color:var(--red);margin:4px 0 2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .kpi.rose .val{color:var(--rose)} .kpi.gold .val{color:var(--gold)} .kpi.good .val{color:var(--good)}
+  .kpi .note{font-size:.8rem;color:var(--ink-2)}
+  /* cards */
+  .grid2{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;margin-bottom:22px}
+  .card{background:var(--surface);border-radius:12px;padding:20px 22px;margin-bottom:22px}
+  .grid2 .card{margin-bottom:0}
+  h2{font-size:1rem;font-weight:700;color:var(--red);margin-bottom:2px}
+  .hint{font-size:.8rem;color:var(--muted);margin-bottom:14px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px;font-size:.8rem;color:var(--ink-2)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .sw.line{height:3px;border-radius:2px;width:16px}
+  .chart{position:relative;width:100%}
+  .insight{font-size:.85rem;color:var(--ink-2);margin-top:14px;padding-top:12px;border-top:1px solid var(--grid)}
+  .insight b{color:var(--ink)}
+  /* source split */
+  .src-row{display:grid;grid-template-columns:120px 1fr 92px;align-items:center;gap:10px;margin:12px 0}
+  .src-name{font-weight:700;font-size:.9rem}
+  .src-name small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}
+  .bar-bg{background:var(--grid);border-radius:6px;height:26px;overflow:hidden}
+  .bar-fg{height:100%;border-radius:0 6px 6px 0;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:.74rem;font-weight:700}
+  .src-val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:.9rem}
+  .src-val small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}
+  .pending{margin-top:14px;background:var(--mist);border-radius:8px;padding:10px 12px;font-size:.8rem;color:var(--ink-2)}
+  /* table */
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+  th{text-align:right;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  td{text-align:right;padding:11px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+  tr.total td{font-weight:800;color:var(--red);border-top:2px solid var(--line);border-bottom:none}
+  .tag{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--mist);color:var(--red);margin-left:6px;vertical-align:1px}
+  .roas-good{color:var(--good);font-weight:700}
+  .roas-warn{color:#c47a00;font-weight:700}
+  .roas-bad{color:var(--red);font-weight:700}
+  /* mbox formula */
+  .mgrid{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:stretch;margin-bottom:6px}
+  .mbox{background:var(--mist);border-radius:10px;padding:14px 16px}
+  .mbox.total{background:var(--red);color:#fff}
+  .mbox .lbl{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .mbox.total .lbl{color:rgba(255,255,255,.75)}
+  .mbox .v{font-size:1.45rem;font-weight:800;color:var(--red);margin-top:2px;font-variant-numeric:tabular-nums}
+  .mbox.total .v{color:#fff}
+  .mbox .s{font-size:.8rem;color:var(--ink-2);margin-top:2px}
+  .mbox.total .s{color:rgba(255,255,255,.85)}
+  .mbox .roas{display:inline-block;margin-top:8px;font-weight:800;font-size:.95rem;padding:2px 10px;border-radius:99px;background:#fff;color:var(--red)}
+  .mop{display:flex;align-items:center;font-size:1.4rem;font-weight:800;color:var(--muted)}
+  @media (max-width:700px){.mgrid{grid-template-columns:1fr}.mop{justify-content:center;font-size:1.1rem}}
+  footer{font-size:.75rem;color:var(--muted);line-height:1.6;margin-top:8px}
+  footer p{margin-bottom:6px}
+  @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+  @media (max-width:480px){.kpi .val{font-size:1.5rem}.src-row{grid-template-columns:84px 1fr 78px}.top h1{font-size:1.2rem}}
+  .section-title{font-size:1.15rem;font-weight:800;color:var(--red);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--mist)}
+  td.l{text-align:left;white-space:normal;color:var(--ink-2);font-size:.8rem}
+  .badge-top{display:inline-block;background:var(--gold);color:#fff;font-size:.66rem;font-weight:800;padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:1px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <span class="pill">ADVENTI KAMPÁNY 2025</span>
+      <h1>eSM13-26 · Adventi kampány dashboard</h1>
+      <div class="sub">2025.11.20 – 2025.12.15 (26 nap) · Lezárt kampány · Adatok: 2025.12.15.</div>
+    </div>
+  </div>
+  <div class="stripe"></div>
+</header>
+
+<main class="wrap">
+
+  <!-- KPI kártyák -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lbl">Összes bankkártyás bevétel</div>
+      <div class="val">3 396 709 Ft</div>
+      <div class="note">440 adományozó · 528 tranzakció</div>
+    </div>
+    <div class="kpi rose">
+      <div class="lbl">Meta hirdetési ROAS</div>
+      <div class="val">2,58×</div>
+      <div class="note">hirdetési bevétel ÷ Meta költés</div>
+    </div>
+    <div class="kpi gold">
+      <div class="lbl">Meta hirdetési költés</div>
+      <div class="val">631 952 Ft</div>
+      <div class="note">26 nap · élettartam</div>
+    </div>
+    <div class="kpi good">
+      <div class="lbl">Átlagos adomány</div>
+      <div class="val">6 436 Ft</div>
+      <div class="note">felir.: 6 189 Ft · hirdet.: 6 719 Ft</div>
+    </div>
+  </div>
+
+  <!-- Bevételi képlet -->
+  <div class="card" style="margin-bottom:22px">
+    <h2>Bevételi összesítő</h2>
+    <p class="hint">Bankkártyás befizetések forrás szerint bontva</p>
+    <div class="mgrid">
+      <div class="mbox">
+        <div class="lbl">Feliratkozói bevétel</div>
+        <div class="v">1 763 999 Ft</div>
+        <div class="s">meglévő lista · 51,9%</div>
+      </div>
+      <div class="mop">+</div>
+      <div class="mbox">
+        <div class="lbl">Hirdetési bevétel</div>
+        <div class="v">1 632 710 Ft</div>
+        <div class="s">Meta Ads szerzett · 48,1%</div>
+        <div class="roas">ROAS 2,58×</div>
+      </div>
+      <div class="mop">=</div>
+      <div class="mbox total">
+        <div class="lbl">Összes kártyás</div>
+        <div class="v">3 396 709 Ft</div>
+        <div class="s">+ Átutalás: 504 500 Ft</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <div class="src-row">
+        <div class="src-name">Feliratkozói<small>meglévő lista</small></div>
+        <div class="bar-bg"><div class="bar-fg" style="width:51.9%;background:var(--red)">51,9%</div></div>
+        <div class="src-val">1 763 999 Ft<small>avg: 6 189 Ft</small></div>
+      </div>
+      <div class="src-row">
+        <div class="src-name">Hirdetési<small>Meta Ads</small></div>
+        <div class="bar-bg"><div class="bar-fg" style="width:48.1%;background:var(--rose)">48,1%</div></div>
+        <div class="src-val">1 632 710 Ft<small>avg: 6 719 Ft</small></div>
+      </div>
+    </div>
+
+    <div class="pending">
+      <strong>Átutalás:</strong> 504 500 Ft &nbsp;·&nbsp; <strong>Csekk:</strong> 0 Ft &nbsp;·&nbsp;
+      <strong>Teljes bevétel (összes csatorna):</strong> ~3 901 209 Ft
+    </div>
+  </div>
+
+  <!-- Grafikonok -->
+  <div class="grid2" style="margin-bottom:22px">
+    <div class="card" style="margin-bottom:0">
+      <h2>Napi ROAS alakulása</h2>
+      <p class="hint">dec. 9–15. · Hirdetési bevétel ÷ Meta költés</p>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--rose)"></span>Hirdetési bevétel (Ft)</span>
+        <span><span class="sw line" style="background:var(--red)"></span>ROAS (×)</span>
+      </div>
+      <div class="chart" style="height:220px"><canvas id="roasChart"></canvas></div>
+      <div class="insight">
+        <b>Legjobb nap:</b> dec. 9. (ROAS 10,79×, 188 410 Ft bevétel) — kampánynyitó posztpromóció hatása.
+        <b>Dec. 12. mélypontja</b> (1,38×) után stabil 2× feletti teljesítmény.
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0">
+      <h2>Bevétel vs. Hirdetési költés</h2>
+      <p class="hint">dec. 9–15. · kombinált nézet</p>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--red)"></span>Hirdetési bevétel</span>
+        <span><span class="sw" style="background:var(--gold)"></span>Meta spend</span>
+      </div>
+      <div class="chart" style="height:220px"><canvas id="revChart"></canvas></div>
+      <div class="insight">
+        <b>Összes hirdetési bevétel</b> dec. 9–15. között: 1 669 710 Ft · <b>Összes spend:</b> 637 061 Ft · <b>Időszaki ROAS:</b> 2,62×
+      </div>
+    </div>
+  </div>
+
+  <!-- Top hirdetések -->
+  <div class="card">
+    <div class="section-title">Top hirdetési teljesítmény · Meta Ads (utolsó 30 nap)</div>
+
+    <h2 style="margin-bottom:6px">Legjobb konverziós hirdetések</h2>
+    <p class="hint">Website purchase · cost/result szerint rangsorolva</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th style="text-align:left">Hirdetés neve</th>
+            <th>Spend (Ft)</th>
+            <th>CTR</th>
+            <th>Konv.</th>
+            <th>Ft/konv.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td style="text-align:left">posztpromo_12.09.<span class="badge-top">TOP</span></td>
+            <td>49 121</td>
+            <td class="roas-good">7,49%</td>
+            <td>27</td>
+            <td class="roas-good">1 819 Ft</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td style="text-align:left">posztpromo_12.10 "Hív az..."</td>
+            <td>34 079</td>
+            <td class="roas-good">8,42%</td>
+            <td>17</td>
+            <td class="roas-good">2 005 Ft</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td style="text-align:left">HIDEG_9B</td>
+            <td>18 294</td>
+            <td>3,03%</td>
+            <td>8</td>
+            <td class="roas-good">2 287 Ft</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td style="text-align:left">HIDEG_6A</td>
+            <td>34 635</td>
+            <td>2,81%</td>
+            <td>14</td>
+            <td class="roas-warn">2 474 Ft</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td style="text-align:left">START_purchase_1</td>
+            <td>79 251</td>
+            <td class="roas-good">6,68%</td>
+            <td>25</td>
+            <td class="roas-warn">3 170 Ft</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top:24px;margin-bottom:6px">Legjobb elérés / engagement</h2>
+    <p class="hint">Megjelenések, CTR és thruplay alapján</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th style="text-align:left">Hirdetés neve</th>
+            <th>Spend (Ft)</th>
+            <th>Megjelenés</th>
+            <th>CTR</th>
+            <th>CPM (Ft)</th>
+            <th>Thruplay</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td style="text-align:left">VIDEO "Hív az ünnep"<span class="badge-top">TOP</span></td>
+            <td>82 382</td>
+            <td>251 424</td>
+            <td class="roas-good">4,31%</td>
+            <td>328 Ft</td>
+            <td>34 426</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td style="text-align:left">START_video</td>
+            <td>39 423</td>
+            <td>132 775</td>
+            <td>3,48%</td>
+            <td>297 Ft</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td style="text-align:left">posztpromo_statik_12.14 Polaroid</td>
+            <td>842</td>
+            <td>—</td>
+            <td class="roas-good">33,27%</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td style="text-align:left">posztpromo_statik_12.14 "Azért szeretek..."</td>
+            <td>1 339</td>
+            <td>—</td>
+            <td class="roas-good">23,12%</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Napi bontás táblázat -->
+  <div class="card">
+    <h2>Napi bontás · dec. 9–15.</h2>
+    <p class="hint">Hirdetési bevétel és Meta spend naponta</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dátum</th>
+            <th>Hirdetési bevétel</th>
+            <th>Meta spend</th>
+            <th>ROAS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>dec. 9.</td><td>188 410 Ft</td><td>17 462 Ft</td><td class="roas-good">10,79×</td></tr>
+          <tr><td>dec. 10.</td><td>309 500 Ft</td><td>44 512 Ft</td><td class="roas-good">6,95×</td></tr>
+          <tr><td>dec. 11.</td><td>222 300 Ft</td><td>78 221 Ft</td><td class="roas-warn">2,84×</td></tr>
+          <tr><td>dec. 12.</td><td>227 000 Ft</td><td>165 030 Ft</td><td class="roas-bad">1,38×</td></tr>
+          <tr><td>dec. 13.</td><td>318 500 Ft</td><td>152 317 Ft</td><td class="roas-warn">2,09×</td></tr>
+          <tr><td>dec. 14.</td><td>334 000 Ft</td><td>128 974 Ft</td><td class="roas-warn">2,59×</td></tr>
+          <tr><td>dec. 15.*</td><td>70 000 Ft</td><td>50 545 Ft</td><td class="roas-bad">1,38×</td></tr>
+          <tr class="total"><td>Összesen</td><td>1 669 710 Ft</td><td>637 061 Ft</td><td>2,62×</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <footer style="margin-top:10px"><p>* dec. 15. részleges nap (kampányzárás napja)</p></footer>
+  </div>
+
+  <footer>
+    <p>eSM13-26 Adventi kampány · 2025.11.20–12.15 · Kampányidőszak: 26 nap · Adatok forrása: Meta Ads Manager, belső CRM</p>
+    <p>ROAS = hirdetési bevétel ÷ Meta hirdetési költés · Feliratkozói bevétel = meglévő lista adományai · Dashboard: 2025.12.15. zárás</p>
+  </footer>
+
+</main>
+
+<script>
+// Napi ROAS grafikon (kombinált bar + line)
+const roasCtx = document.getElementById('roasChart').getContext('2d');
+new Chart(roasCtx, {
+  type: 'bar',
+  data: {
+    labels: ['dec. 9.', 'dec. 10.', 'dec. 11.', 'dec. 12.', 'dec. 13.', 'dec. 14.', 'dec. 15.*'],
+    datasets: [
+      {
+        type: 'bar',
+        label: 'Hirdetési bevétel (Ft)',
+        data: [188410, 309500, 222300, 227000, 318500, 334000, 70000],
+        backgroundColor: 'rgba(201,90,122,0.65)',
+        borderColor: '#c95a7a',
+        borderWidth: 1,
+        yAxisID: 'y',
+        order: 2
+      },
+      {
+        type: 'line',
+        label: 'ROAS (×)',
+        data: [10.79, 6.95, 2.84, 1.38, 2.09, 2.59, 1.38],
+        borderColor: '#8b1a28',
+        backgroundColor: 'rgba(139,26,40,0.1)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#8b1a28',
+        pointRadius: 5,
+        tension: 0.3,
+        yAxisID: 'y2',
+        order: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label(ctx) {
+            if (ctx.datasetIndex === 0) return ' Bevétel: ' + ctx.raw.toLocaleString('hu-HU') + ' Ft';
+            return ' ROAS: ' + ctx.raw + '×';
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        position: 'left',
+        grid: { color: '#edf0f5' },
+        ticks: {
+          color: '#7f8a9c', font: { size: 11 },
+          callback: v => (v >= 1000 ? (v/1000).toFixed(0) + 'e' : v) + ' Ft'
+        }
+      },
+      y2: {
+        position: 'right',
+        grid: { drawOnChartArea: false },
+        ticks: { color: '#8b1a28', font: { size: 11 }, callback: v => v + '×' },
+        min: 0
+      },
+      x: { grid: { display: false }, ticks: { color: '#7f8a9c', font: { size: 11 } } }
+    }
+  }
+});
+
+// Bevétel vs. spend grouped bar
+const revCtx = document.getElementById('revChart').getContext('2d');
+new Chart(revCtx, {
+  type: 'bar',
+  data: {
+    labels: ['dec. 9.', 'dec. 10.', 'dec. 11.', 'dec. 12.', 'dec. 13.', 'dec. 14.', 'dec. 15.*'],
+    datasets: [
+      {
+        label: 'Hirdetési bevétel (Ft)',
+        data: [188410, 309500, 222300, 227000, 318500, 334000, 70000],
+        backgroundColor: 'rgba(139,26,40,0.75)',
+        borderColor: '#8b1a28',
+        borderWidth: 1
+      },
+      {
+        label: 'Meta spend (Ft)',
+        data: [17462, 44512, 78221, 165030, 152317, 128974, 50545],
+        backgroundColor: 'rgba(212,160,64,0.75)',
+        borderColor: '#d4a040',
+        borderWidth: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label(ctx) {
+            return ' ' + ctx.dataset.label.split('(')[0].trim() + ': ' + ctx.raw.toLocaleString('hu-HU') + ' Ft';
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        grid: { color: '#edf0f5' },
+        ticks: {
+          color: '#7f8a9c', font: { size: 11 },
+          callback: v => (v >= 1000 ? (v/1000).toFixed(0) + 'e' : v) + ' Ft'
+        }
+      },
+      x: { grid: { display: false }, ticks: { color: '#7f8a9c', font: { size: 11 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>
