@@ -150,24 +150,24 @@
   </div>
   <div class="card" style="background:#8b1a28;border-color:#8b1a28;">
     <div class="card-tag" style="background:rgba(255,255,255,0.18);color:#fff;">Adventi kampány</div>
-    <div class="card-value" style="color:#fff;">4 268 909 Ft</div>
-    <div class="card-sub" style="color:rgba(255,255,255,0.72);">eSM13-26 · 569 adományozó · 660 tranzakció · 27 nap<br>2026.11.20 – 12.16. · új projekt</div>
-    <div class="card-roi" style="color:rgba(255,255,255,0.90);">Hirdetés: 802 613 Ft · ROI: 2,97×</div>
+    <div class="card-value" style="color:#fff;">3 831 909 Ft</div>
+    <div class="card-sub" style="color:rgba(255,255,255,0.72);">eSM13-26 · 547 adományozó · 550 tranzakció · 27 nap<br>2026.11.20 – 12.16. · új projekt</div>
+    <div class="card-roi" style="color:rgba(255,255,255,0.90);">Hirdetés: 802 613 Ft · ROI: 2,95×</div>
   </div>
 </div>
 
 <div class="summary-row">
   <div class="summary-row-item">
     <span class="summary-row-label">Összes bankkártyás bevétel (15 proj.)</span>
-    <span class="summary-row-value">29 965 646 Ft</span>
+    <span class="summary-row-value">29 528 646 Ft</span>
   </div>
   <div class="summary-row-item">
     <span class="summary-row-label">Ebből e-mailből (feliratkozók)</span>
-    <span class="summary-row-value">16 383 810 Ft</span>
+    <span class="summary-row-value">15 963 810 Ft</span>
   </div>
   <div class="summary-row-item">
     <span class="summary-row-label">Egyéb forrásból</span>
-    <span class="summary-row-value">13 581 836 Ft</span>
+    <span class="summary-row-value">13 564 836 Ft</span>
   </div>
   <div class="summary-row-item">
     <span class="summary-row-label">Adománygyűjtő hirdetési költés</span>
@@ -219,7 +219,7 @@
   <div class="chart-wrap" style="height:300px;">
     <canvas id="roiRatioBar"></canvas>
   </div>
-  <p class="insight">A Húzósín (eHM6-26) vezet 4,60×-os ROI-val, ezt követi a Hőségriadó (3,80×), Hóhelyzet (3,35×) és Támogatáska (3,34×). Az Adventi kampány (eSM13-26) 2,97×-os ROI-val erős, 27 nap alatt 2,38 M Ft hirdetési bevételt generált. Az Adventi vászontáska (eSM10-26) 0,74×-os ROI-ja korai szakaszban van. A Betegőrző (0,91×) és CO-mérő (0,86×) egyéb bevétele szűk, de az e-maillista részaránya magas.</p>
+  <p class="insight">A Húzósín (eHM6-26) vezet 4,60×-os ROI-val, ezt követi a Hőségriadó (3,80×), Hóhelyzet (3,35×) és Támogatáska (3,34×). Az Adventi kampány (eSM13-26) 2,95×-os ROI-val erős, 27 nap alatt 2,36 M Ft hirdetési bevételt generált. Az Adventi vászontáska (eSM10-26) 0,74×-os ROI-ja korai szakaszban van. A Betegőrző (0,91×) és CO-mérő (0,86×) egyéb bevétele szűk, de az e-maillista részaránya magas.</p>
 </div>
 
 <div class="section">
@@ -343,8 +343,8 @@ Chart.defaults.font.size = 11;
 
 const labels = ['Hóhelyzet','Betegőrző','Fúró','Képeslap','Csomagtartó','Támogatáska','Hőségriadó','Zöld táska','CO-mérő','LUCAS 3 Kiskunmajsa','Húzósín','Csuja vászontáska','LUCAS 3 Budapest','Adventi vászontáska','Adventi kampány'];
 const colors = ['#4a8fd4','#2ecc89','#e8973e','#d46a88','#8878e8','#d4a822','#e85540','#3dba68','#9c8070','#38c9d4','#d46cb0','#7cba5a','#5b92c8','#c95a7a','#9b1c2e'];
-const felBev  = [1512000,3246000,2259542,1174999,1325100,2131990,58000,1777480,578000,0,0,330000,0,102500,1888199];
-const egyebBev= [568500,232598,373000,627840,1723299,1168000,494000,2148620,394520,787499,1286000,600000,631250,166000,2380710];
+const felBev  = [1512000,3246000,2259542,1174999,1325100,2131990,58000,1777480,578000,0,0,330000,0,102500,1468199];
+const egyebBev= [568500,232598,373000,627840,1723299,1168000,494000,2148620,394520,787499,1286000,600000,631250,166000,2363710];
 const bankBev = felBev.map((f,i)=>f+egyebBev[i]);
 const hirdet  = [169630,254941,231212,942731,561433,349863,129927,679779,457108,329955,279622,249876,199817,225413,802613];
 const atur    = [486500,1104702,156500,328000,278000,17000,63000,370500,107500,85000,124001,60000,174000,0,1569500];
